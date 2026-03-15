@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Bill Report</title>
+    <style>
+        body { font-family: "Helvetica", sans-serif; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #000; padding: 6px; }
+        th { background-color: #f0f0f0; }
+        h1, h2 { text-align: center; }
+    </style>
+</head>
+<body>
+    <h1>Bill Analysis Report</h1>
+    <h2>Session ID: {{ session.id }} ({{ session.created_at }})</h2>
+    
+    <h3>Summary</h3>
+    <p><strong>Total Parcels:</strong> {{ summary.total_parcels|default:"0" }}</p>
+    <p><strong>Grand Total (Rounded):</strong> Rs. {{ summary.total_rounded_sum|default:"0" }}</p>
+    
+    <hr>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Original Total (Rs.)</th>
+                <th>Rounded Total (Rs.)</th>
+                <th>No. of Parcels</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for record in records %}
+            <tr>
+                <td>{{ record.original_total|default:"N/A" }}</td>
+                <td>{{ record.rounded_total|default:"N/A" }}</td>
+                <td>{{ record.parcel_count|default:"N/A" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bill Analyzer</title>
+    <style>
+        body { font-family: sans-serif; margin: 2em; }
+        .container { max-width: 1000px; margin: auto; }
+        .upload-form { border: 1px solid #ccc; padding: 1.5em; border-radius: 5px; margin-bottom: 2em; }
+        button { padding: 10px 15px; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1em; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .summary { background-color: #eef; padding: 1em; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI Bill Analyzer & Reporting System 🧾</h1>
+        
+        <form class="upload-form" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <label for="bill_images">Upload Bill Images (one or more):</label><br><br>
+            <input type="file" id="bill_images" name="bill_images" multiple required>
+            <hr>
+            <button type="submit" name="action" value="new">Start New Report</button>
+            <button type="submit" name="action" value="current">Add to Current Report</button>
+        </form>
+
+        {% if records %}
+            <h2>Current Report (Session ID: {{ session_id }})</h2>
+            <div class="summary">
+                <h3>Summary</h3>
+                <p><strong>Total Bills Processed:</strong> {{ summary.bill_count }}</p>
+                <p><strong>Total Parcels:</strong> {{ summary.total_parcels|default:"0" }}</p>
+                <p><strong>Grand Total (Rounded):</strong> Rs. {{ summary.total_rounded_sum|default:"0" }}</p>
+                <a href="{% url 'download_csv' session_id %}"><button>Download CSV</button></a>
+                <a href="{% url 'download_pdf' session_id %}"><button>Download PDF</button></a>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Image</th>
+                        <th>Original Total (Rs.)</th>
+                        <th>Rounded Total (Rs.)</th>
+                        <th>No. of Parcels</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td><a href="{{ record.image.url }}" target="_blank">{{ record.image.name|truncatechars:20 }}</a></td>
+                        <td>{{ record.original_total|default:"N/A" }}</td>
+                        <td>{{ record.rounded_total|default:"N/A" }}</td>
+                        <td>{{ record.parcel_count|default:"N/A" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No bills processed yet. Upload some images to start a new report.</p>
+        {% endif %}
+    </div>
+</body>
+</html>
